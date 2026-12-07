@@ -5,7 +5,7 @@ classes: cv-page
 
 {%- comment -%}
   이력서 — 문서형(A4 세로). 순서: 소개 · 총 경력 · 기술 스택 · 학력 · 주요 경력 · 업무 강점 · AI 활용 · 스터디
-  전화번호 · 생년월일 · 실제 사진 · 학력 · 회사 실명은 _data/private.yml이 있을 때만(로컬 PDF) 나온다.
+  전화번호 · 정확한 생년월일 · 실제 사진 · 학력 · 회사 실명은 _data/private.yml이 있을 때만(로컬 PDF) 나온다.
   출력해서 볼 수도 있으므로 링크는 주소를 글자로 보여주고, 블로그 글 목록은 넣지 않는다.
 {%- endcomment -%}
 {% assign pf = site.data.profile %}
@@ -27,10 +27,12 @@ classes: cv-page
       <li><i class="fas fa-phone" aria-hidden="true"></i><a href="tel:{{ pv.phone | remove: '.' | remove: '-' }}">{{ pv.phone }}</a></li>
       {%- endif %}
       <li><i class="fas fa-envelope" aria-hidden="true"></i><a href="mailto:{{ pf.email }}">{{ pf.email }}</a></li>
+      <li><i class="fas fa-map-marker-alt" aria-hidden="true"></i>{{ pf.location }}</li>
       {%- if pv.birth and pv.birth != "" %}
       <li><i class="fas fa-birthday-cake" aria-hidden="true"></i>{{ pv.birth }}</li>
+      {%- elsif pf.birth_year %}
+      <li><i class="fas fa-birthday-cake" aria-hidden="true"></i>{{ pf.birth_year }}</li>
       {%- endif %}
-      <li><i class="fas fa-map-marker-alt" aria-hidden="true"></i>{{ pf.location }}</li>
       <li><i class="fab fa-github" aria-hidden="true"></i><a href="{{ pf.github }}">{{ pf.github | remove: "https://" }}</a></li>
       <li><i class="fas fa-folder-open" aria-hidden="true"></i><a href="{{ '/portfolio/' | absolute_url }}">{{ '/portfolio/' | absolute_url | remove: "https://" }}</a><span class="doc-muted doc-label">포트폴리오</span></li>
       <li><i class="fas fa-pen" aria-hidden="true"></i><a href="{{ pf.blog }}">{{ pf.blog | remove: "https://" }}</a><span class="doc-muted doc-label">블로그</span></li>

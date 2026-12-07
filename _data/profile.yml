@@ -1,5 +1,5 @@
 # 프로필 데이터 — About·이력서·포트폴리오가 모두 이 파일을 읽는다
-# 전화번호·생년월일 같은 개인정보는 여기에 쓰지 말고 _data/private.yml에 둘 것
+# 전화번호·정확한 생년월일 같은 개인정보는 여기에 쓰지 말고 _data/private.yml에 둘 것
 
 name: "조혜연"
 name_en: "Hyeyeon Cho"
@@ -9,6 +9,7 @@ email: "dev.hyen@gmail.com"
 github: "https://github.com/hyeyum0312"
 blog: "https://hyeyum0312.github.io"
 location: "서울특별시"
+birth_year: "1992년생"   # 이력서에서 location 바로 아래에 표시
 
 # 이력서 · 포트폴리오 · 블로그 맨 위에 공통으로 쓰는 슬로건과 한 줄 설명(portfolio.tagline)
 slogan: "생각은 기획자처럼, 구현은 개발자답게."
