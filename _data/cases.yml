@@ -17,21 +17,20 @@
   summary: "실시간 정보가 누락될 때마다 표시 열차와 시각이 바뀌던 지하철 안내를, 시간표를 기준으로 두고 실시간 정보로 보정하는 구조로 바꿨습니다."
   keywords: [실시간 데이터, 직접 탑승 조사, 모델 · UI 분리]
   problem:
-    - "실시간 응답에서 열차가 빠졌다 들어오기를 반복했습니다. 그때마다 화면의 열차와 시각도 갑자기 바뀌었습니다. 실시간 정보로 화면을 그리고, 빈 곳만 시간표로 채우고 있었기 때문입니다."
-    - "조회부터 UI까지 한 파일에 있어서, 새로 알게 된 사례 하나를 반영할 때도 어디까지 바뀌는지 파악하기 어려웠습니다."
+    - "인수한 화면은 실시간 정보를 그대로 따라갔습니다. 응답에서 열차가 빠졌다 들어올 때마다 보던 열차와 시각이 바뀌었습니다."
+    - "역에서 비교해 보니 데이터는 들어왔다고 하는데 열차는 아직 안 온 경우가 있었습니다. 뚝섬역에서 API에 12시 37분 25초 도착으로 나온 열차는 실제로 38분쯤 들어왔습니다."
+    - "반대로 전역 도착이나 출발이 뜬 뒤에 정작 '도착'이 너무 늦게 들어오기도 했습니다."
   solution:
-    - "지하철을 직접 타면서 실제 도착 시각을 기록하고 데이터와 비교했습니다."
-    - "네이버 지도와 카카오맵 화면도 같이 비교했습니다. 백엔드 개발자와 논의해서 시간표를 기본으로 보여주고 실시간 정보로 보정하는 방식으로 바꿨습니다."
-    - "데이터를 처리하는 코드와 화면을 그리는 코드도 나눴습니다."
-    - "테스트 시나리오는 직접 정했고, AI가 쓴 테스트는 기대값이 정책과 맞는지 보고 고쳤습니다."
+    - "기기에서 테스트할 때 쓰려고 화면 위에 접었다 펼 수 있는 패널을 붙였습니다. API가 주는 열차 데이터를 띄워 두고, 열차가 들어오는 순간 '지금 들어왔어요' 버튼을 눌러 실제 시각을 남겼습니다."
+    - "네이버 지도와 카카오맵도 비교하고 백엔드 개발자와 논의해서, 시간표를 기본으로 보여주고 실시간 정보로 보정하게 바꿨습니다."
+    - "도착이 늦게 뜨는 건 프론트 로직으로 보완했습니다. 전역에 도착한 열차는 새 정보가 없어도 예상 시각이 지나면 화면에 도착으로 표시합니다."
   design_points:
-    - "열차번호를 필수 근거로 연결 — 일반 노선은 조건에 맞는 관측이 한 건일 때만, 2호선은 30분 안에서 가장 가까운 회차"
-    - "응답에서 찾지 못한 열차를 운행 종료와 같은 상태로 다루지 않음"
-    - "2호선 뚝섬 · 성수 · 구의 실제 시간표 스냅샷으로 내선 · 외선 방향 판정을 검증"
+    - "마지막 정보가 130초 이상 지났으면 도착으로 추정하지 않음. 추정은 화면에만 쓰고 알림 발송에는 쓰지 않음"
+    - "응답에 없는 열차를 운행 종료로 단정하지 않음"
+    - "데이터를 처리하는 코드와 화면 코드를 분리. 새 사례를 찾을 때마다 화면까지 고치지 않기 위해서"
   result:
     - "실시간 정보가 잠깐 빠져도 보던 열차와 시각이 그대로 유지"
-    - "2호선 도착 기록 7건을 비교하다 먼 열차의 공공 API 예상이 실제보다 2~5분 이른 사례를 발견, 표시 기준 조정 (전체 노선의 정확도를 잰 것은 아님)"
-    - "RN 작업자가 지금 동작과 비교하며 작업할 수 있게 정책 · 인수인계 문서 정리"
+    - "2호선 도착 7건을 비교하다 멀리 있는 열차의 API 예상이 실제보다 2~5분 이른 경우를 찾아 표시 기준 조정 (전체 노선의 정확도를 잰 것은 아님)"
   verified: "직접 탑승 · 도착 기록 비교 · 직접 작성한 QA 시트 · Vitest 회귀 테스트 · iOS / Android 실기기"
   screens:
     - src: "/images/private/subway-1-timetable.jpg"
@@ -168,8 +167,8 @@
       alt: "알림으로 들어왔지만 일정이 삭제돼 해당 날짜 바텀시트가 열린 화면"
       caption: "삭제된 일정 알림 → 그 날짜 바텀시트"
   problem:
-    - "엄마가 아빠 일정을 대신 등록할 수 있습니다. 그러면 등록한 사람과 일정 주인이 달라지고, 누가 보고 고치고 알림을 받을지도 두 사람을 기준으로 갈립니다."
-    - "'나만 보기'로 등록하면 일정 주인에게도 보이지 않아야 했습니다. 알림마다 이동할 화면도 달랐습니다."
+    - "엄마가 아빠 일정을 대신 등록할 수 있습니다. 그러면 등록한 사람과 일정 주인이 달라집니다. '나만 보기'로 등록하면 일정 주인에게도 보이지 않아야 했습니다."
+    - "알림도 가족 모두가 똑같이 받는 게 아니라 권한에 따라 설정이 달랐습니다. 이 프로젝트에서는 정책이 제일 어려웠고, 이해하는 데 시간이 좀 걸렸습니다."
   solution:
     - "서버가 주는 조건값을 오너, 담당자 같은 역할로 바꾸고, 조회 · 수정 · 삭제 판정은 권한 Hook 하나에 모았습니다."
     - "FCM payload는 `type` · `id` · 날짜만 받기로 백엔드와 정했습니다. 어느 화면으로 갈지는 앱이 type을 보고 정합니다."
@@ -205,16 +204,16 @@
   project: medisound
   one_page: true
   # 정보 박스에 보여줄 이 케이스 관련 기술 (없으면 프로젝트 전체 스택)
-  stack: [React, TypeScript, Flutter WebView, SharedPreferences]
+  stack: [React, TypeScript, Flutter WebView, shared_preferences]
   title: "iOS가 앱을 종료해도 화면 복원"
   role: "Web · Flutter 복구 흐름 설계와 구현 전체"
   summary: "설정 앱에서 권한을 바꾸면 iOS가 앱을 종료(Signal 9)하는 상황에서, 종료를 막는 대신 직전 화면과 시트를 복원하는 흐름을 설계했습니다."
-  keywords: [iOS, Flutter WebView, SharedPreferences]
+  keywords: [iOS, Flutter WebView, shared_preferences]
   problem:
     - "iOS 설정에서 권한을 바꾸고 돌아오면 앱이 종료돼 있었습니다(`Signal 9`). 하던 작업은 처음부터 다시 해야 했습니다."
   solution:
-    - "앱이 종료되는 건 웹에서 막을 수 없었습니다. 그래서 다시 켰을 때 보던 화면을 열어 주기로 했습니다."
-    - "설정으로 나가기 직전에 Web이 화면 · 열린 시트 · 권한 종류를 Flutter로 넘기고, Flutter는 `SharedPreferences`에 저장해 둡니다."
+    - "iOS가 앱을 종료하는 건 앱에서 막을 수 없었습니다. 그래서 다시 켰을 때 보던 화면을 열어 주기로 했습니다."
+    - "설정으로 나가기 직전에 Web이 화면 · 열린 시트 · 권한 종류를 Flutter로 넘기고, Flutter는 `shared_preferences`로 기기에 저장해 둡니다."
     - "앱이 다시 켜지면 그 값을 돌려받아 화면과 시트를 엽니다."
   design_points:
     - "React가 마운트되기 전에 복구 이벤트가 먼저 올 때는 버퍼에 뒀다가 처리"
@@ -230,31 +229,60 @@
   project: medisound
   one_page: true
   # 정보 박스에 보여줄 이 케이스 관련 기술 (없으면 프로젝트 전체 스택)
-  stack: [React, Flutter WebView, Android Foreground Service, iOS Native Recording]
+  stack: [React, Flutter WebView, MediaRecorder, Swift, Android Foreground Service]
   title: "백그라운드에서도 이어지는 녹음"
-  role: "Flutter 앱 · 네이티브 녹음 · 브릿지 구현 (웹 녹음 화면은 다른 FE 담당)"
-  summary: "앱이 백그라운드로 가도 진료 녹음이 유지되도록, 플랫폼별 Lifecycle에 맞춰 녹음 방식을 분리하고 브릿지로 상태를 재동기화했습니다."
-  keywords: [Android Foreground Service, iOS Native Recording, Flutter WebView]
+  role: "Flutter 앱 · 네이티브 녹음 · 브릿지 구현 (웹 버전은 다른 FE가 이 로직을 참고해 개발)"
+  summary: "앱이 백그라운드로 가도 진료 녹음이 이어지게 하고, 돌아왔을 때 브릿지로 녹음 상태를 다시 맞췄습니다."
+  keywords: [MediaRecorder, Swift, Android Foreground Service, Flutter WebView]
   screen:
     src: "/images/portfolio/medisound-recording.jpg"
     alt: "MediSound 녹음 진행 화면 — 경과 시간과 녹음 종료 버튼"
     caption: "실제 녹음 화면 · MediSound"
   problem:
-    - "진료를 녹음하다 앱이 백그라운드로 가면 녹음이 끊기거나 앱 상태가 사라졌습니다. iOS와 Android가 백그라운드 앱을 다루는 방식도 서로 달랐습니다."
+    - "베타 서비스라 녹음은 시작하고 5분까지만 됩니다. 앱이 백그라운드에 있어도 5분이 되면 저장되는데, 사용자는 그걸 모르고 돌아옵니다."
+    - "저장한 뒤 AI로 변환하는 중에 웹뷰가 다시 시작되거나 앱이 종료되기도 했습니다. 그 시점에 맞춰 API를 요청하는 부분에서 제일 오래 막혔습니다."
   solution:
-    - "녹음 방식을 플랫폼별로 나눴습니다. Android는 Foreground Service를 썼고 iOS는 Native Recording을 썼습니다."
-    - "녹음 상태, 권한 변경, 업로드 이벤트는 브릿지를 만들어서 두 플랫폼 모두 같은 형태로 React와 주고받게 했습니다."
+    - "녹음은 웹뷰의 `MediaRecorder`를 쓰고, iPhone만 Swift 네이티브 녹음을 썼습니다. Android는 백그라운드에서 끊기지 않게 Foreground Service를 함께 썼습니다."
+    - "앱에 돌아오면 브릿지로 녹음 상태를 다시 맞춥니다. 이미 저장된 녹음이면 화면에서 바로 알 수 있게 했습니다. 여기에 제일 신경을 썼습니다."
+    - "변환은 앱이 꺼져도 서버에서 계속됩니다. 다시 들어오면 목록을 새로 받아 처리 중인 녹음을 이어서 확인합니다."
   context:
     title: "브릿지 구조"
     rows:
       - { name: "Flutter Shell", value: "WebView(React UI)를 감싸는 앱 셸" }
       - { name: "Bridge 계층", value: "↑ 녹음 상태 · 업로드 · 권한 변경 이벤트 / ↓ 녹음 · 권한 요청" }
-      - { name: "Android", value: "**Foreground Service** — 백그라운드에서도 프로세스 유지" }
-      - { name: "iOS", value: "**Native Recording** — 백그라운드에서도 녹음 유지" }
+      - { name: "Android", value: "**MediaRecorder** + Foreground Service" }
+      - { name: "iPhone", value: "**Swift** 네이티브 녹음" }
   result:
     - "백그라운드로 전환해도 진료 녹음 유지"
-    - "앱에 돌아오면 브릿지로 상태를 다시 맞춰, 화면 표시와 실제 녹음 상태가 일치"
+    - "돌아왔을 때 화면 표시와 실제 녹음 상태가 일치"
+    - "변환 중에 앱이 종료돼도 다시 들어와 이어서 확인"
   verified: "iOS / Android 실기기 테스트"
+  posts: []
+
+- id: kiwisnap-case
+  project: kiwisnap-saas
+  one_page: true
+  stack: [jQuery, Vue 3, TypeScript, Pinia]
+  title: "계속 늘어나던 쇼핑몰별 if문 정리"
+  role: "판매 채널 상품 등록 · KC 인증정보 · 재고 (주력), 에디터 템플릿 · 스티커 화면"
+  summary: "추가 사항이 계속 들어오던 판매 채널 코드를 JavaScript class로 옮겨, 바뀌는 내용을 한 번에 처리할 수 있게 했습니다."
+  keywords: [jQuery, JavaScript class, 리팩토링]
+  problem:
+    - "쇼핑몰마다 상품 등록 정책이 달랐습니다. 그중에서도 에이블리는 추가 사항이 계속 들어왔습니다."
+    - "당시 화면은 jQuery로 짜여 있었고, 컴포넌트로 나뉜 구조가 아니었습니다. 추가될 때마다 if문을 붙이다 보니 코드가 if문 범벅이 됐습니다."
+  solution:
+    - "공통 JavaScript class를 하나 두고, 쇼핑몰마다 다른 부분을 거기에 연결했습니다."
+    - "화면에서는 class를 가져다 쓰게 해서, 변경 건이 들어오면 한 번에 처리할 수 있게 했습니다."
+  context:
+    title: "3년 동안 만든 것"
+    rows:
+      - { name: "채널 연동", value: "쿠팡 · 스마트스토어 · 지그재그 · 에이블리 등" }
+      - { name: "상품 관리", value: "채널별 상품 등록, KC 인증정보, 재고" }
+      - { name: "에디터", value: "템플릿 · 스티커를 보여주는 화면 (캔버스 배치는 다른 담당자)" }
+      - { name: "전환", value: "jQuery로 만든 화면을 Vue 기반으로 전환" }
+  result:
+    - "에이블리 추가 사항이 들어와도 화면마다 고치지 않고 일괄 처리"
+    - "Vue로 바꾼 뒤에는 채널마다 다른 상품 등록 정책을 공통 컴포넌트로 정리"
   posts: []
 
 - id: home-image-loading
@@ -481,22 +509,3 @@
   learned:
     - "클라이언트는 자기 메모리를 믿지 않고, 진행 중인 작업은 서버에 다시 묻는다는 기준을 세웠습니다."
   posts: [/10th/, /9th/]
-
-- id: kiwisnap-case
-  project: kiwisnap-saas
-  # 근거가 문제·해결뿐이라 포트폴리오에서는 숨겨 둔다. 설계 포인트·결과가 정리되면 draft를 지울 것
-  draft: true
-  title: "반복되는 jQuery 코드를 class 구조로 정리"
-  summary: "jQuery 프로젝트에서 화면마다 반복되던 코드를 class 구조로 묶어 재사용할 수 있게 했습니다."
-  keywords: [jQuery, class, 리팩토링]
-  problem:
-    - "jQuery 기반 화면에서 비슷한 코드가 화면마다 반복해서 작성되고 있었습니다."
-  solution:
-    - "반복되는 코드를 class 구조로 옮겨, 화면에서는 class를 가져다 쓰도록 바꿨습니다."
-  design_points:
-    - "TODO: class로 묶은 단위와 기준"
-  result:
-    - "TODO: 개선 결과"
-  learned:
-    - "TODO: 배운 점"
-  posts: []
