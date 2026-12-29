@@ -1545,86 +1545,8 @@
   }
 }
 
-.dark-bar {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin: 10px 0 0;
-  padding: 11px 22px;
-  border-radius: 12px;
-  background: var(--cv-dark);
-  color: #fff;
-  font-size: 15px;
-  font-weight: 700;
-  line-height: 1.55;
-
-  i {
-    color: #8ea3c6;
-  }
-
-  strong {
-    color: #b9c8e2;
-  }
-
-  &--quote::before {
-    content: "\201C";
-    color: #8ea3c6;
-    font-family: Georgia, serif;
-    font-size: 52px;
-    line-height: 0.6;
-  }
-}
-
-/* 회고 */
-.retro {
-  display: grid;
-  flex: 1;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px;
-
-  @media screen and (max-width: 900px) {
-    grid-template-columns: 1fr;
-  }
-
-  &__card {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    padding: 28px 26px;
-  }
-
-  &__num {
-    margin: 0 0 8px;
-    color: var(--cv-accent);
-    font-family: var(--cv-mono);
-    font-size: 13px;
-    font-weight: 800;
-  }
-
-  h3 {
-    margin: 0;
-    font-size: 24px;
-    font-weight: 900;
-    letter-spacing: -0.03em;
-  }
-
-  &__sub {
-    margin: 4px 0 14px;
-    color: #9aa1ad;
-    font-family: var(--cv-mono);
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-  }
-
-  &__desc {
-    margin: 0 0 16px;
-    padding-bottom: 16px;
-    border-bottom: 1px solid var(--cv-line);
-    color: #3b4250;
-    font-size: 14.5px;
-    line-height: 1.7;
-  }
+.slide .verified + .resume-project__posts {
+  margin-top: 8px;
 }
 
 .slide .resume-project__posts {
@@ -1795,15 +1717,6 @@
     align-items: center;
     margin: 0;
 
-    &:not(:last-child)::after {
-      content: "→";
-      position: absolute;
-      top: 220px;
-      right: -28px;
-      color: #9aa1ad;
-      font-size: 20px;
-    }
-
     .phone__frame {
       width: 206px;
     }
@@ -1819,15 +1732,6 @@
     }
   }
 
-  &__step {
-    margin-bottom: 8px;
-    color: var(--cv-accent);
-    font-family: var(--cv-mono);
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 0.12em;
-  }
-
   @media screen and (max-width: 900px) {
     grid-auto-flow: row;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1835,10 +1739,6 @@
     padding: 0;
 
     &__item {
-      &::after {
-        display: none;
-      }
-
       .phone__frame {
         width: 100%;
         max-width: 180px;

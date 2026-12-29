@@ -72,7 +72,7 @@ classes: cv-page
 
   {% assign co = pf.collaboration %}
   <section class="slide">
-    {% include cv/slide-head.html eyebrow="Collaboration" title="협업" sub="How I Work With Others" aside=co.intro %}
+    {% include cv/slide-head.html eyebrow="Collaboration" title="협업" %}
     <div class="collab">
       {%- for item in co.items %}
       <div class="collab__row">
@@ -80,7 +80,7 @@ classes: cv-page
           <span class="badge badge--solution">{{ item.with }}</span>
           <h3>{{ item.title }}</h3>
           <p>{% include cv/md.html text=item.desc %}</p>
-          <small>{{ item.meta }}</small>
+          {%- if item.meta %}<small>{{ item.meta }}</small>{% endif %}
         </div>
         <div class="chat">
           <p class="chat__bar"><span class="chat__dots"></span><b>{{ item.chat.app }}</b> · {{ item.chat.channel }}</p>
@@ -97,24 +97,6 @@ classes: cv-page
       </div>
       {%- endfor %}
     </div>
-    <p class="dark-bar"><i class="fas fa-user-friends" aria-hidden="true"></i>{% include cv/md.html text=co.closing %}</p>
-  </section>
-
-  {% assign re = pf.retrospective %}
-  <section class="slide">
-    {% include cv/slide-head.html eyebrow="Retrospective" title="회고" sub="What I Learned" aside=re.intro %}
-    <div class="retro">
-      {%- for item in re.items %}
-      <div class="card retro__card">
-        <p class="retro__num">{{ forloop.index | prepend: "0" }}</p>
-        <h3>{{ item.title }}</h3>
-        <p class="retro__sub">{{ item.subtitle }}</p>
-        <p class="retro__desc">{% include cv/md.html text=item.desc %}</p>
-        <ul class="chips chips--sm">{% for t in item.tags %}<li class="chips__item">{{ t }}</li>{% endfor %}</ul>
-      </div>
-      {%- endfor %}
-    </div>
-    <p class="dark-bar dark-bar--quote">{% include cv/md.html text=re.closing %}</p>
   </section>
 
   <section class="slide slide--hero">

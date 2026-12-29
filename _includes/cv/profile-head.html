@@ -11,7 +11,7 @@
   <div class="about__photo{% if real_photo %} about__photo--real{% endif %}"><img src="{{ real_photo | default: pf.photo | relative_url }}" alt="{{ pf.name }} 프로필"></div>
   <div>
     <p class="about__title"><em>경력 {{ include.years }}</em> {{ pf.role }}</p>
-    <p class="about__tagline"><strong>{{ pf.name }}</strong> · {{ pf.portfolio.tagline }}</p>
+    <p class="about__tagline"><strong>{{ pf.name }}</strong> · {{ pf.portfolio.about | default: pf.portfolio.tagline }}</p>
     <ul class="about__contacts">
       <li><i class="fas fa-envelope" aria-hidden="true"></i><a href="mailto:{{ pf.email }}">{{ pf.email }}</a></li>
       {%- if pv.phone and pv.phone != "" %}
